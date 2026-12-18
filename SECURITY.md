@@ -15,7 +15,8 @@ elaboration. If you have any questions about our policies, please email them to
 * **YES**, we will reward security researchers who disclose vulnerabilities in
   our software.
 * In most cases, **No Proof-of-Concept Required.**
-* We have a [bug bounty program on HackerOne](https://hackerone.com/paragonie).
+
+We used to run a bug bounty program too, but it's defunct since 2019.
 
 ## How to Report a Security Bug to Paragon Initiative Enterprises
 
