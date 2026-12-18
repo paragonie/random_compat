@@ -3,89 +3,62 @@ name: CI
 on:
   - push
 
+permissions:
+  contents: read # Checkout needs read access to the repository.
+
 jobs:
   old:
-    name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }}
-
-
-    runs-on: ${{ matrix.operating-system }}
-
-
+    name: PHP ${{ matrix.php }} Test on ubuntu-24.04
+    runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
-        operating-system: [ubuntu-18.04]
-        php-versions: ['5.3', '5.4', '5.5', '5.6', '7.0', '8.3', '8.4', '8.5']
-
+        php: ['5.3', '5.4', '5.5', '5.6']
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
-          php-version: ${{ matrix.php-versions }}
+          php-version: ${{ matrix.php }}
           extensions: mbstring, intl
           ini-values: error_reporting=-1, display_errors=On
           coverage: none
-
-
-      - name: Use Composer 1.x
-        run: composer self-update --1
-
-
-      - name: Install Composer dependencies
-        uses: ramsey/composer-install@v3
-
+          tools: phpunit:4.8.36
 
       - name: PHPUnit tests
-        run: vendor/bin/phpunit
+        run: phpunit --no-configuration --bootstrap phpunit-autoload.php tests/unit
 
   moderate-modern:
-    name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }}
-
-
-    runs-on: ${{ matrix.operating-system }}
-
-
+    name: PHP ${{ matrix.php }} Test on ubuntu-latest
+    runs-on: ubuntu-latest
     strategy:
       matrix:
-        operating-system: [ubuntu-latest]
-        php-versions: ['7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
-
-    continue-on-error: ${{ matrix.php-versions == '8.4' }}
-
+        php: ['7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
-          php-version: ${{ matrix.php-versions }}
+          php-version: ${{ matrix.php }}
           extensions: mbstring, intl, sodium
           ini-values: error_reporting=-1, display_errors=On
           coverage: none
 
-
       - name: Modernize dependencies
         run: composer require --dev --no-update "phpunit/phpunit:>=4"
 
-
-      - name: Install Composer dependencies (PHP < 8.4)
-        if: "${{ matrix.php-versions != '8.4' }}"
-        uses: ramsey/composer-install@v3
-
-
-      - name: Install Composer dependencies - ignore-platform-reqs (PHP 8.4)
-        if: "${{ matrix.php-versions == '8.4' }}"
-        uses: ramsey/composer-install@v3
-        with:
-          composer-options: --ignore-platform-reqs
-
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
       - name: PHPUnit tests
         run: vendor/bin/phpunit
